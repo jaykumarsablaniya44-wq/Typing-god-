@@ -3,19 +3,24 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Simple synthesizer for feedback sounds
-export const playSound = (freq: number, type: OscillatorType = 'sine', duration: number = 0.1) => {
+// Realistic Mechanical Keyboard Sounds (Synthesized)
+export const playSound = (freq: number, type: OscillatorType = 'sine', duration: number = 0.1, gainValue: number = 0.1) => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
 
   osc.type = type;
   osc.frequency.setValueAtTime(freq, ctx.currentTime);
   
-  gain.gain.setValueAtTime(0.1, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(freq * 2, ctx.currentTime);
 
-  osc.connect(gain);
+  gain.gain.setValueAtTime(gainValue, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+  osc.connect(filter);
+  filter.connect(gain);
   gain.connect(ctx.destination);
 
   osc.start();
@@ -23,11 +28,33 @@ export const playSound = (freq: number, type: OscillatorType = 'sine', duration:
 };
 
 export const SOUNDS = {
-  KEYPRESS: () => playSound(440, 'sine', 0.05),
-  ERROR: () => playSound(110, 'sawtooth', 0.1),
+  // Mechanical "Clack"
+  KEYPRESS: () => {
+    playSound(400, 'square', 0.05, 0.05);
+    playSound(800, 'sine', 0.03, 0.02);
+  },
+  
+  // Lower "Thud" for backspace
+  BACKSPACE: () => {
+    playSound(150, 'sawtooth', 0.1, 0.05);
+  },
+
+  // "Ping" for Enter
+  ENTER: () => {
+    playSound(600, 'sine', 0.2, 0.05);
+    playSound(1200, 'sine', 0.1, 0.02);
+  },
+
+  // Error buzz
+  ERROR: () => {
+    playSound(80, 'sawtooth', 0.15, 0.1);
+  },
+
+  // Success chime
   SUCCESS: () => {
-    playSound(523.25, 'sine', 0.1);
-    setTimeout(() => playSound(659.25, 'sine', 0.1), 100);
-    setTimeout(() => playSound(783.99, 'sine', 0.2), 200);
+    const freqs = [523.25, 659.25, 783.99, 1046.50];
+    freqs.forEach((f, i) => {
+      setTimeout(() => playSound(f, 'sine', 0.15, 0.05), i * 100);
+    });
   }
 };

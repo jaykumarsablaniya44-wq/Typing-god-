@@ -13,41 +13,49 @@ interface TypingAreaProps {
 }
 
 export const TypingArea = ({ text, userInput, mistakeIndices }: TypingAreaProps) => {
+  const hasRecentMistake = mistakeIndices.has(userInput.length - 1);
+
   return (
-    <div className="relative font-mono text-2xl leading-relaxed select-none overflow-hidden max-h-[300px] p-8 bg-slate-900/20 rounded-2xl border border-slate-800/30">
-      <div className="flex flex-wrap gap-y-2">
+    <motion.div 
+      animate={hasRecentMistake ? { x: [-4, 4, -4, 4, 0] } : {}}
+      transition={{ duration: 0.2 }}
+      className="relative font-mono text-2xl leading-relaxed select-none overflow-hidden max-h-[400px] p-10 bg-slate-900/30 rounded-[2rem] border border-white/5 backdrop-blur-md shadow-2xl"
+    >
+      <div className="flex flex-wrap gap-y-3">
         {text.split("").map((char, i) => {
-          let colorClass = "text-slate-500";
+          let colorClass = "text-slate-600";
           let isCurrent = userInput.length === i;
           let hasMistake = mistakeIndices.has(i);
           let isTyped = i < userInput.length;
 
           if (isTyped) {
             if (hasMistake) colorClass = "text-red-500 bg-red-500/10";
-            else colorClass = "text-cyan-400";
+            else colorClass = "text-cyan-400 font-bold";
           }
 
           return (
             <span
               key={i}
               className={`
-                relative px-[1px] rounded transition-all duration-150
+                relative px-[0.5px] rounded transition-all duration-75
                 ${colorClass}
-                ${isCurrent ? 'ring-2 ring-cyan-500 ring-offset-2 ring-offset-slate-950 animate-pulse' : ''}
+                ${isCurrent ? 'text-white' : ''}
               `}
             >
               {char === " " ? "\u00A0" : char}
               {isCurrent && (
                 <motion.div
                   layoutId="caret"
-                  className="absolute -bottom-1 left-0 w-full h-[3px] bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+                  className="absolute -bottom-1 left-0 w-full h-[3px] bg-cyan-400 shadow-[0_0_15px_rgba(34,211,238,1)] z-10"
                   initial={false}
+                  animate={{ opacity: [1, 0.4, 1] }}
+                  transition={{ repeat: Infinity, duration: 0.8 }}
                 />
               )}
             </span>
           );
         })}
       </div>
-    </div>
+    </motion.div>
   );
 };
